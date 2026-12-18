@@ -42,6 +42,17 @@ impl AppError {
 
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
+        match &self {
+            AppError::NotFound(message) => {
+                tracing::warn!(code = self.code(), status = 404, "{message}");
+            }
+            AppError::Upstream(message) => {
+                tracing::error!(code = self.code(), status = 502, "{message}");
+            }
+            AppError::Internal(message) => {
+                tracing::error!(code = self.code(), status = 500, "{message}");
+            }
+        }
         (self.status(), Json(self.body())).into_response()
     }
 }

@@ -10,7 +10,9 @@ use axum::Router;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use tower_http::services::{ServeDir, ServeFile};
-use tower_http::trace::TraceLayer;
+use tower_http::trace::{DefaultMakeSpan, DefaultOnRequest, DefaultOnResponse, TraceLayer};
+use tower_http::LatencyUnit;
+use tracing::Level;
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
@@ -27,7 +29,16 @@ async fn main() {
         .fallback_service(
             ServeDir::new(&frontend).not_found_service(ServeFile::new(frontend.join("404.html"))),
         )
-        .layer(TraceLayer::new_for_http());
+        .layer(
+            TraceLayer::new_for_http()
+                .make_span_with(DefaultMakeSpan::new().level(Level::INFO))
+                .on_request(DefaultOnRequest::new().level(Level::INFO))
+                .on_response(
+                    DefaultOnResponse::new()
+                        .level(Level::INFO)
+                        .latency_unit(LatencyUnit::Millis),
+                ),
+        );
 
     let addr: SocketAddr = "127.0.0.1:3000".parse().expect("valid socket address");
     let listener = tokio::net::TcpListener::bind(addr)

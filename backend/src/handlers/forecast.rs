@@ -13,9 +13,16 @@ pub fn router() -> Router {
 
 /// `GET /api/weather/{id}` — подробный прогноз по городу из каталога.
 async fn get_forecast(Path(id): Path<String>) -> Result<Json<CityForecast>, AppError> {
-    let city = cities::find_by_id(&id)
-        .ok_or_else(|| AppError::NotFound("Город не найден".to_string()))?;
-    let raw = weather_api::fetch_weather(city.latitude, city.longitude).await?;
+    let city = cities::find_by_id(&id).ok_or_else(|| {
+        tracing::warn!(city = %id, "запрошен неизвестный город");
+        AppError::NotFound("Город не найден".to_string())
+    })?;
+    let raw = weather_api::fetch_weather(city.latitude, city.longitude)
+        .await
+        .map_err(|e| {
+            tracing::error!(city = city.id, lat = city.latitude, lon = city.longitude, error = %e, "ошибка получения прогноза");
+            e
+        })?;
     let forecast = transform::to_city_forecast(city, &raw)?;
     Ok(Json(forecast))
 }
