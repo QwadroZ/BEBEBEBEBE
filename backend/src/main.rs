@@ -6,11 +6,11 @@ mod transform;
 mod weather_api;
 mod weather_codes;
 
+use crate::error::AppError;
 use axum::http::{StatusCode, Uri};
 use axum::response::{Html, IntoResponse, Response};
 use axum::routing::any;
-use axum::{Json, Router};
-use serde_json::json;
+use axum::Router;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use tower_http::services::{ServeDir, ServeFile};
@@ -55,11 +55,7 @@ async fn main() {
 /// Неизвестный маршрут `/api/*` — JSON-ответ 404 в едином формате ошибок.
 async fn api_not_found(uri: Uri) -> Response {
     tracing::warn!(path = %uri.path(), "неизвестный API-маршрут");
-    (
-        StatusCode::NOT_FOUND,
-        Json(json!({ "error": { "code": "not_found", "message": "Маршрут не найден" } })),
-    )
-        .into_response()
+    AppError::RouteNotFound("Маршрут не найден".to_string()).into_response()
 }
 
 /// Неизвестный путь вне `/api` — HTML-страница 404.
