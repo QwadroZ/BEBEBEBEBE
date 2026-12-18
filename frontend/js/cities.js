@@ -20,6 +20,19 @@
     errorEl.hidden = false;
   }
 
+  function errorMessage(result) {
+    if (result.code === 'upstream_error' || result.status === 502) {
+      return 'Сервис погоды временно недоступен. Попробуйте позже.';
+    }
+    if (result.code === 'network_error') {
+      return 'Не удалось связаться с сервером. Проверьте, что backend запущен, и попробуйте ещё раз.';
+    }
+    if (result.code === 'timeout') {
+      return 'Сервер долго не отвечает. Попробуйте ещё раз.';
+    }
+    return 'Не удалось загрузить список городов. Попробуйте ещё раз.';
+  }
+
   function renderCities(cities) {
     grid.textContent = '';
     cities.forEach(function (city) {
@@ -54,20 +67,14 @@
 
   function loadCities() {
     showLoading();
-    fetch('/api/cities')
-      .then(function (response) {
-        if (!response.ok) {
-          throw new Error('HTTP ' + response.status);
-        }
-        return response.json();
-      })
-      .then(function (cities) {
-        renderCities(cities);
-        statusEl.hidden = true;
-      })
-      .catch(function () {
-        showError('Не удалось загрузить список городов. Проверьте, что backend запущен, и попробуйте ещё раз.');
-      });
+    window.apiGet('/api/cities').then(function (result) {
+      if (!result.ok) {
+        showError(errorMessage(result));
+        return;
+      }
+      renderCities(result.data);
+      statusEl.hidden = true;
+    });
   }
 
   retryBtn.addEventListener('click', loadCities);
