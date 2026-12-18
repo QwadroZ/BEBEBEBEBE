@@ -25,6 +25,7 @@
       var card = document.createElement('a');
       card.className = 'city-card';
       card.href = 'forecast.html?id=' + encodeURIComponent(city.id);
+      card.setAttribute('aria-label', city.name + ', ' + Math.round(city.temperature) + '°C, ' + city.weather_text + ' — открыть прогноз');
 
       var name = document.createElement('span');
       name.className = 'city-card__name';
