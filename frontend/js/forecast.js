@@ -2,6 +2,24 @@
   'use strict';
 
   var fmt = window.WeatherFormat;
+  var errorEl = document.getElementById('error');
+  var statusEl = document.getElementById('status');
+
+  function byId(id) { return document.getElementById(id); }
+
+  function clearForecast() {
+    byId('city-name').textContent = '—';
+    byId('city-country').textContent = '';
+    byId('weather-icon').textContent = '';
+    byId('weather-text').textContent = '';
+    byId('current-temp').textContent = '—';
+    byId('current-feels').textContent = '';
+    byId('wind').textContent = '—';
+    byId('humidity').textContent = '—';
+    byId('pressure').textContent = '—';
+    byId('daily-forecast').textContent = '';
+  }
+
   function showError(message, withRetry) {
     if (statusEl) { statusEl.hidden = true; }
     errorEl.textContent = '';
@@ -22,6 +40,22 @@
       errorEl.appendChild(link);
     }
     errorEl.hidden = false;
+  }
+
+  function errorMessage(result) {
+    if (result.code === 'city_not_found' || result.status === 404) {
+      return 'Город не найден. Вернитесь к списку городов и выберите другой.';
+    }
+    if (result.code === 'upstream_error' || result.status === 502) {
+      return 'Сервис погоды временно недоступен. Попробуйте позже.';
+    }
+    if (result.code === 'internal_error' || result.status === 500) {
+      return 'Внутренняя ошибка сервера. Попробуйте позже.';
+    }
+    if (result.code === 'timeout') {
+      return 'Сервер долго не отвечает. Попробуйте ещё раз.';
+    }
+    return 'Не удалось связаться с сервером. Проверьте, что backend запущен, и попробуйте ещё раз.';
   }
 
   function fillCurrent(data) {
@@ -66,6 +100,7 @@
   function loadForecast() {
     var id = new URLSearchParams(window.location.search).get('id');
     errorEl.hidden = true;
+    clearForecast();
     if (statusEl) {
       statusEl.textContent = 'Загружаем прогноз…';
       statusEl.hidden = false;
@@ -74,32 +109,18 @@
       showError('Город не выбран. Вернитесь к списку городов и выберите город.', false);
       return;
     }
-    fetch('/api/weather/' + encodeURIComponent(id))
-      .then(function (response) {
-        if (response.status === 404) {
-          var err = new Error('not found');
-          err.notFound = true;
-          throw err;
-        }
-        if (!response.ok) {
-          throw new Error('HTTP ' + response.status);
-        }
-        return response.json();
-      })
-      .then(function (data) {
-        if (statusEl) { statusEl.hidden = true; }
-        fillCurrent(data);
-        fillDaily(data.daily);
-        window.__lastForecast = data;
-        document.dispatchEvent(new CustomEvent('forecast:loaded', { detail: { city: data.city, daily: data.daily } }));
-      })
-      .catch(function (err) {
-        if (err && err.notFound) {
-          showError('Город не найден. Вернитесь к списку городов и выберите другой.', false);
-        } else {
-          showError('Не удалось загрузить прогноз. Проверьте соединение и попробуйте ещё раз.', true);
-        }
-      });
+    window.apiGet('/api/weather/' + encodeURIComponent(id)).then(function (result) {
+      if (!result.ok) {
+        var notFound = result.status === 404 || result.code === 'city_not_found';
+        showError(errorMessage(result), !notFound);
+        return;
+      }
+      if (statusEl) { statusEl.hidden = true; }
+      fillCurrent(result.data);
+      fillDaily(result.data.daily);
+      window.__lastForecast = result.data;
+      document.dispatchEvent(new CustomEvent('forecast:loaded', { detail: { city: result.data.city, daily: result.data.daily } }));
+    });
   }
 
   loadForecast();
