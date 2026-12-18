@@ -51,11 +51,26 @@ pub fn build_url(lat: f64, lon: f64) -> String {
     )
 }
 
+/// Проверка HTTP-статуса ответа Open-Meteo.
+pub fn ensure_success(status: reqwest::StatusCode) -> Result<(), AppError> {
+    if status.is_success() {
+        Ok(())
+    } else {
+        Err(AppError::Upstream(format!("Open-Meteo вернул HTTP {status}")))
+    }
+}
+
+/// Разбор тела ответа Open-Meteo; невалидный JSON превращается в `upstream_error`.
+pub fn parse_forecast(bytes: &[u8]) -> Result<OpenMeteoResponse, AppError> {
+    serde_json::from_slice(bytes)
+        .map_err(|e| AppError::Upstream(format!("Некорректный JSON от Open-Meteo: {e}")))
+}
+
 pub async fn fetch_weather(lat: f64, lon: f64) -> Result<OpenMeteoResponse, AppError> {
     let resp = CLIENT.get(build_url(lat, lon)).send().await?;
-    resp.json::<OpenMeteoResponse>()
-        .await
-        .map_err(|e| AppError::Upstream(format!("Некорректный ответ Open-Meteo: {e}")))
+    ensure_success(resp.status())?;
+    let bytes = resp.bytes().await?;
+    parse_forecast(&bytes)
 }
 
 #[cfg(test)]
@@ -93,5 +108,22 @@ mod tests {
         assert_eq!(daily.time.len(), 5);
         assert_eq!(daily.temperature_2m_max.len(), 5);
         assert_eq!(daily.temperature_2m_min.len(), 5);
+    }
+
+    #[test]
+    fn non_success_status_is_upstream_error() {
+        assert!(ensure_success(reqwest::StatusCode::OK).is_ok());
+        for code in [400u16, 429, 500, 503] {
+            let err = ensure_success(reqwest::StatusCode::from_u16(code).unwrap()).unwrap_err();
+            assert!(matches!(err, AppError::Upstream(_)), "статус {code}");
+        }
+    }
+
+    #[test]
+    fn invalid_json_is_upstream_error() {
+        let err = parse_forecast(b"not a json").unwrap_err();
+        assert!(matches!(err, AppError::Upstream(_)));
+        let err2 = parse_forecast(b"{\"current\": ").unwrap_err();
+        assert!(matches!(err2, AppError::Upstream(_)));
     }
 }
