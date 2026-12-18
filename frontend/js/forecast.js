@@ -117,6 +117,8 @@
       .then(function (data) {
         fillCurrent(data);
         fillDaily(data.daily);
+        window.__lastForecast = data;
+        document.dispatchEvent(new CustomEvent('forecast:loaded', { detail: { city: data.city, daily: data.daily } }));
       })
       .catch(function (err) {
         if (err && err.notFound) {
