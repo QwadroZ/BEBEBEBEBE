@@ -3,6 +3,7 @@
 
   var WEEKDAYS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
   var errorEl = document.getElementById('error');
+  var statusEl = document.getElementById('status');
 
   function byId(id) { return document.getElementById(id); }
 
@@ -36,6 +37,7 @@
   }
 
   function showError(message, withRetry) {
+    if (statusEl) { statusEl.hidden = true; }
     errorEl.textContent = '';
     var text = document.createElement('span');
     text.textContent = message;
@@ -98,6 +100,10 @@
   function loadForecast() {
     var id = new URLSearchParams(window.location.search).get('id');
     errorEl.hidden = true;
+    if (statusEl) {
+      statusEl.textContent = 'Загружаем прогноз…';
+      statusEl.hidden = false;
+    }
     if (!id) {
       showError('Город не выбран. Вернитесь к списку городов и выберите город.', false);
       return;
@@ -115,6 +121,7 @@
         return response.json();
       })
       .then(function (data) {
+        if (statusEl) { statusEl.hidden = true; }
         fillCurrent(data);
         fillDaily(data.daily);
         window.__lastForecast = data;
