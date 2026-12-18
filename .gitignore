@@ -1,0 +1,13 @@
+# Rust
+/backend/target/
+**/*.rs.bk
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+
+# Python
+__pycache__/
