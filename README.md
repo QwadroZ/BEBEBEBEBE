@@ -34,6 +34,21 @@ cargo run
 # открыть http://127.0.0.1:3000/
 ```
 
+## Быстрый запуск
+
+Из корня репозитория (после установки Rust — https://rustup.rs):
+
+```bash
+./run.sh          # Linux / macOS / Git Bash
+```
+
+```powershell
+.un.ps1         # Windows PowerShell
+```
+
+Скрипты проверяют наличие `cargo`, запускают backend и печатают адрес приложения.
+После запуска откройте <http://127.0.0.1:3000/>.
+
 ## Документация
 
 - [docs/api-contract.md](docs/api-contract.md) — контракт HTTP API
