@@ -6,6 +6,7 @@
   var errorEl = document.getElementById('error');
   var errorText = document.getElementById('error-text');
   var retryBtn = document.getElementById('retry-btn');
+  var fmt = window.WeatherFormat;
 
   function showLoading() {
     statusEl.textContent = 'Загружаем погоду…';
@@ -25,7 +26,7 @@
       var card = document.createElement('a');
       card.className = 'city-card';
       card.href = 'forecast.html?id=' + encodeURIComponent(city.id);
-      card.setAttribute('aria-label', city.name + ', ' + Math.round(city.temperature) + '°C, ' + city.weather_text + ' — открыть прогноз');
+      card.setAttribute('aria-label', city.name + ', ' + fmt.formatTemperature(city.temperature) + ', ' + city.weather_text + ' — открыть прогноз');
 
       var name = document.createElement('span');
       name.className = 'city-card__name';
@@ -33,7 +34,7 @@
 
       var temp = document.createElement('span');
       temp.className = 'city-card__temp';
-      temp.textContent = Math.round(city.temperature) + '°C';
+      temp.textContent = fmt.formatTemperature(city.temperature);
 
       var weather = document.createElement('span');
       weather.className = 'city-card__weather';
