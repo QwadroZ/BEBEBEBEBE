@@ -66,11 +66,12 @@ pub fn to_city_forecast(city: &City, raw: &OpenMeteoResponse) -> Result<CityFore
         .daily
         .as_ref()
         .ok_or_else(|| AppError::Upstream("В ответе Open-Meteo нет блока daily".into()))?;
-    let days = daily_raw
-        .time
-        .len()
-        .min(daily_raw.temperature_2m_max.len())
-        .min(daily_raw.temperature_2m_min.len());
+    let days = daily_raw.time.len();
+    if days != daily_raw.temperature_2m_max.len() || days != daily_raw.temperature_2m_min.len() {
+        return Err(AppError::Upstream(
+            "В ответе Open-Meteo не совпадают длины массивов daily".into(),
+        ));
+    }
     if days < 3 {
         return Err(AppError::Upstream(format!(
             "В прогнозе Open-Meteo недостаточно дней: {days} (ожидается 3–5)"
@@ -163,6 +164,33 @@ mod tests {
     fn missing_current_is_upstream_error() {
         let raw = OpenMeteoResponse { current: None, daily: sample_raw().daily };
         let err = to_city_weather(find_by_id("moscow").unwrap(), &raw).unwrap_err();
+        assert!(matches!(err, AppError::Upstream(_)));
+    }
+
+    #[test]
+    fn null_field_is_upstream_error() {
+        let mut raw = sample_raw();
+        raw.current.as_mut().unwrap().pressure_msl = None;
+        let err = to_city_forecast(find_by_id("moscow").unwrap(), &raw).unwrap_err();
+        assert!(matches!(err, AppError::Upstream(_)));
+    }
+
+    #[test]
+    fn empty_daily_is_upstream_error() {
+        let mut raw = sample_raw();
+        let d = raw.daily.as_mut().unwrap();
+        d.time.clear();
+        d.temperature_2m_max.clear();
+        d.temperature_2m_min.clear();
+        let err = to_city_forecast(find_by_id("moscow").unwrap(), &raw).unwrap_err();
+        assert!(matches!(err, AppError::Upstream(_)));
+    }
+
+    #[test]
+    fn mismatched_daily_lengths_is_upstream_error() {
+        let mut raw = sample_raw();
+        raw.daily.as_mut().unwrap().temperature_2m_max.pop();
+        let err = to_city_forecast(find_by_id("moscow").unwrap(), &raw).unwrap_err();
         assert!(matches!(err, AppError::Upstream(_)));
     }
 
