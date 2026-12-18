@@ -14,12 +14,13 @@
   <main class="cities-page">
     <h1>Погода в городах</h1>
     <p id="status" class="status-text" role="status" hidden></p>
-    <div id="error" class="error-box" role="alert" hidden>
+    <div id="error" class="error-box" role="alert" aria-live="assertive" hidden>
       <span id="error-text"></span>
       <button id="retry-btn" type="button" class="btn-primary btn-small">Повторить</button>
     </div>
     <div id="cities-grid" class="cities-grid"></div>
   </main>
   <script src="js/cities.js"></script>
+  <footer class="site-footer">Учебный проект «Погода» · данные Open-Meteo</footer>
 </body>
 </html>
