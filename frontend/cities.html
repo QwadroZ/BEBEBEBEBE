@@ -13,38 +13,13 @@
   </header>
   <main class="cities-page">
     <h1>Погода в городах</h1>
-    <div id="cities-grid" class="cities-grid">
-      <a class="city-card" href="forecast.html?id=moscow">
-        <span class="city-card__name">Москва</span>
-        <span class="city-card__temp">21°C</span>
-        <span class="city-card__weather"><span class="city-card__icon" aria-hidden="true">🌤️</span> Преимущественно ясно</span>
-      </a>
-      <a class="city-card" href="forecast.html?id=spb">
-        <span class="city-card__name">Санкт-Петербург</span>
-        <span class="city-card__temp">18°C</span>
-        <span class="city-card__weather"><span class="city-card__icon" aria-hidden="true">☁️</span> Пасмурно</span>
-      </a>
-      <a class="city-card" href="forecast.html?id=kazan">
-        <span class="city-card__name">Казань</span>
-        <span class="city-card__temp">20°C</span>
-        <span class="city-card__weather"><span class="city-card__icon" aria-hidden="true">⛅</span> Переменная облачность</span>
-      </a>
-      <a class="city-card" href="forecast.html?id=ekaterinburg">
-        <span class="city-card__name">Екатеринбург</span>
-        <span class="city-card__temp">15°C</span>
-        <span class="city-card__weather"><span class="city-card__icon" aria-hidden="true">🌧️</span> Дождь</span>
-      </a>
-      <a class="city-card" href="forecast.html?id=novosibirsk">
-        <span class="city-card__name">Новосибирск</span>
-        <span class="city-card__temp">12°C</span>
-        <span class="city-card__weather"><span class="city-card__icon" aria-hidden="true">☁️</span> Пасмурно</span>
-      </a>
-      <a class="city-card" href="forecast.html?id=sochi">
-        <span class="city-card__name">Сочи</span>
-        <span class="city-card__temp">24°C</span>
-        <span class="city-card__weather"><span class="city-card__icon" aria-hidden="true">☀️</span> Ясно</span>
-      </a>
+    <p id="status" class="status-text" role="status" hidden></p>
+    <div id="error" class="error-box" role="alert" hidden>
+      <span id="error-text"></span>
+      <button id="retry-btn" type="button" class="btn-primary btn-small">Повторить</button>
     </div>
+    <div id="cities-grid" class="cities-grid"></div>
   </main>
+  <script src="js/cities.js"></script>
 </body>
 </html>
