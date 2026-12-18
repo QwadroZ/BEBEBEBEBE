@@ -8,6 +8,7 @@ use serde_json::{json, Value};
 #[derive(Debug)]
 pub enum AppError {
     NotFound(String),
+    RouteNotFound(String),
     Upstream(String),
     Internal(String),
 }
@@ -15,7 +16,7 @@ pub enum AppError {
 impl AppError {
     pub fn status(&self) -> StatusCode {
         match self {
-            AppError::NotFound(_) => StatusCode::NOT_FOUND,
+            AppError::NotFound(_) | AppError::RouteNotFound(_) => StatusCode::NOT_FOUND,
             AppError::Upstream(_) => StatusCode::BAD_GATEWAY,
             AppError::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
         }
@@ -24,6 +25,7 @@ impl AppError {
     pub fn code(&self) -> &'static str {
         match self {
             AppError::NotFound(_) => "city_not_found",
+            AppError::RouteNotFound(_) => "not_found",
             AppError::Upstream(_) => "upstream_error",
             AppError::Internal(_) => "internal_error",
         }
@@ -31,7 +33,10 @@ impl AppError {
 
     pub fn message(&self) -> &str {
         match self {
-            AppError::NotFound(m) | AppError::Upstream(m) | AppError::Internal(m) => m,
+            AppError::NotFound(m)
+            | AppError::RouteNotFound(m)
+            | AppError::Upstream(m)
+            | AppError::Internal(m) => m,
         }
     }
 
@@ -43,7 +48,7 @@ impl AppError {
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         match &self {
-            AppError::NotFound(message) => {
+            AppError::NotFound(message) | AppError::RouteNotFound(message) => {
                 tracing::warn!(code = self.code(), status = 404, "{message}");
             }
             AppError::Upstream(message) => {
@@ -94,6 +99,11 @@ mod tests {
     #[tokio::test]
     async fn not_found_is_404_json() {
         check(AppError::NotFound("Город не найден".into()), StatusCode::NOT_FOUND, "city_not_found", "Город не найден").await;
+    }
+
+    #[tokio::test]
+    async fn route_not_found_is_404_json() {
+        check(AppError::RouteNotFound("Маршрут не найден".into()), StatusCode::NOT_FOUND, "not_found", "Маршрут не найден").await;
     }
 
     #[tokio::test]
