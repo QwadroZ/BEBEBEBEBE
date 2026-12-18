@@ -42,9 +42,28 @@ impl AppError {
 
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
+        match &self {
+            AppError::NotFound(message) => {
+                tracing::warn!(code = self.code(), status = 404, "{message}");
+            }
+            AppError::Upstream(message) => {
+                tracing::error!(code = self.code(), status = 502, "{message}");
+            }
+            AppError::Internal(message) => {
+                tracing::error!(code = self.code(), status = 500, "{message}");
+            }
+        }
         (self.status(), Json(self.body())).into_response()
     }
 }
+
+impl std::fmt::Display for AppError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}: {}", self.code(), self.message())
+    }
+}
+
+impl std::error::Error for AppError {}
 
 impl From<reqwest::Error> for AppError {
     fn from(err: reqwest::Error) -> Self {

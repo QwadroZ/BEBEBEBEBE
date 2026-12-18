@@ -67,10 +67,27 @@ pub fn parse_forecast(bytes: &[u8]) -> Result<OpenMeteoResponse, AppError> {
 }
 
 pub async fn fetch_weather(lat: f64, lon: f64) -> Result<OpenMeteoResponse, AppError> {
-    let resp = CLIENT.get(build_url(lat, lon)).send().await?;
-    ensure_success(resp.status())?;
-    let bytes = resp.bytes().await?;
-    parse_forecast(&bytes)
+    let resp = CLIENT
+        .get(build_url(lat, lon))
+        .send()
+        .await
+        .map_err(|e| {
+            tracing::error!(lat, lon, error = %e, "ошибка сети при запросе к Open-Meteo");
+            AppError::from(e)
+        })?;
+    let status = resp.status();
+    if let Err(err) = ensure_success(status) {
+        tracing::error!(lat, lon, %status, "Open-Meteo вернул неуспешный статус");
+        return Err(err);
+    }
+    let bytes = resp.bytes().await.map_err(|e| {
+        tracing::error!(lat, lon, error = %e, "не удалось прочитать тело ответа Open-Meteo");
+        AppError::from(e)
+    })?;
+    parse_forecast(&bytes).map_err(|err| {
+        tracing::error!(lat, lon, "некорректный JSON от Open-Meteo");
+        err
+    })
 }
 
 #[cfg(test)]
