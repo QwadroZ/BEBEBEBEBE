@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Прогноз погоды</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/forecast.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-logo" href="index.html">Погода</a>
+  </header>
+  <main class="forecast-page">
+    <a class="back-link" href="cities.html">← К списку городов</a>
+    <h1 id="city-name">Москва</h1>
+    <p id="city-country" class="city-country">Россия</p>
+    <div id="error" class="error-box" role="alert" hidden></div>
+
+    <section class="current-card" aria-label="Текущая погода">
+      <div class="current-main">
+        <span id="weather-icon" class="current-icon" aria-hidden="true">🌤️</span>
+        <div>
+          <span id="weather-text" class="current-desc">Преимущественно ясно</span>
+          <div class="current-temp-row">
+            <span id="current-temp" class="current-temp">21°C</span>
+            <span id="current-feels" class="current-feels">Ощущается как 20°C</span>
+          </div>
+        </div>
+      </div>
+      <dl class="current-details">
+        <div class="detail">
+          <dt>Ветер</dt>
+          <dd id="wind">3.5 м/с</dd>
+        </div>
+        <div class="detail">
+          <dt>Влажность</dt>
+          <dd id="humidity">54%</dd>
+        </div>
+        <div class="detail">
+          <dt>Давление</dt>
+          <dd id="pressure">748 мм рт. ст.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="daily-section" aria-labelledby="daily-title">
+      <h2 id="daily-title">Прогноз на 5 дней</h2>
+      <ul id="daily-forecast" class="daily-list">
+        <li class="daily-row"><span class="daily-day">Пт, 18.12</span><span class="daily-max">+23°C</span><span class="daily-min">+14°C</span></li>
+        <li class="daily-row"><span class="daily-day">Сб, 19.12</span><span class="daily-max">+22°C</span><span class="daily-min">+13°C</span></li>
+        <li class="daily-row"><span class="daily-day">Вс, 20.12</span><span class="daily-max">+21°C</span><span class="daily-min">+12°C</span></li>
+        <li class="daily-row"><span class="daily-day">Пн, 21.12</span><span class="daily-max">+20°C</span><span class="daily-min">+11°C</span></li>
+        <li class="daily-row"><span class="daily-day">Вт, 22.12</span><span class="daily-max">+19°C</span><span class="daily-min">+10°C</span></li>
+      </ul>
+    </section>
+
+    <section id="chart-section" class="chart-section" aria-labelledby="chart-title">
+      <h2 id="chart-title">Температура по дням</h2>
+      <div class="chart-wrap">
+        <canvas id="temperature-chart"></canvas>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
