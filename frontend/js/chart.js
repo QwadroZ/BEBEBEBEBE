@@ -80,4 +80,12 @@
   if (window.__lastForecast) {
     tryRender(window.__lastForecast.daily);
   }
+
+  // CDN-скрипт Chart.js подключается с defer и может выполниться после chart.js:
+  // на событие load библиотека уже загружена — дорисовываем график по сохранённым данным.
+  window.addEventListener('load', function () {
+    if (window.__lastForecast) {
+      tryRender(window.__lastForecast.daily);
+    }
+  });
 })();
